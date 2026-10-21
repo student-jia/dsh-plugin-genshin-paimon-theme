@@ -1,0 +1,45 @@
+{
+  "name": "dsh-plugin-genshin-paimon-theme",
+  "version": "1.1.5",
+  "description": "Genshin Impact white-and-gold theme for DeepSeek Harness: random geographic-log wallpapers, Genshin font, Paimon menu/element ring UI, and switchable Paimon/Phanes persona. 原神白金主题：随机地理志壁纸 + 原神字体 + 派蒙菜单 + 派蒙/法涅斯双人格。",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "assets",
+    "README.md",
+    "README.zh.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "deepseek",
+    "harness",
+    "dsh",
+    "dsh-plugin",
+    "theme",
+    "genshin",
+    "paimon",
+    "wallpaper"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "check": "node --check index.js"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/student-jia/dsh-plugin-genshin-paimon-theme.git"
+  }
+}

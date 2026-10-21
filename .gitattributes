@@ -1,0 +1,11 @@
+# 壁纸/字体是二进制资源，不参与文本 diff 与语言统计
+assets/** binary
+assets/** linguist-vendored
+*.ttf binary
+*.webp binary
+*.png binary
+*.ico binary
+
+# 统一换行，避免 Windows 上把整个仓库标成改动
+* text=auto eol=lf
+*.ps1 text eol=crlf

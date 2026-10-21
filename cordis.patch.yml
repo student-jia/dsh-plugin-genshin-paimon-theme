@@ -1,0 +1,13 @@
+# dsh bundle patch for the Genshin Impact theme.
+#
+# Applied as a profile bundle layer through package.json's `dsh.bundle.patch`
+# field. The row is a bare plugin by package name: the host half (exports ".")
+# registers the wallpaper/font/UI routes on webServer and appends the persona
+# section to systemPrompt. There is no browser half — the whole look is
+# injected through webServer.tapIndex.
+#
+# To remove: drop this package from the profile, or delete the insert block and
+# restart DSH.
+- insert:
+    - id: genshin-paimon-theme
+      name: 'dsh-plugin-genshin-paimon-theme'
