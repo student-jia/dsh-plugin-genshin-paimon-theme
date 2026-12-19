@@ -186,3 +186,26 @@ document.body.toggleAttribute('data-ds-dark-theme', dark)
   （该字体的 `name` 表是混淆过的，读不出 family/license 原文，这是字体方自己的处理；不要指望用它反查授权信息。）
   曾放在同目录的 `font.woff2`（得意黑 Smiley Sans Oblique）从未被插件引用，1.1.2 已删除，
   备份在 `.claude/work/genshin-art/font.woff2`。
+
+## DSH 0.3.0-rc.4 桌面端兼容修复
+
+原版 1.1.5 在 DSH Desktop `0.3.0-rc.4` 上仍会注册人格和宿主路由，但页面注入不生效、字体与壁纸几乎不可见、元素环破图，左上角徽标还会遮挡原生标题栏/会话标题。本次修复如下：
+
+### 修复内容
+
+1. **页面注入**：rc.4 Desktop 从打包 dist 直接读 `index.html`，只消费 `webserver/index-inject` 产出的结构化行，不再经过 `webServer.tapIndex`。现在改为监听 `webserver/index-inject`，推送 `{ kind: 'html', placement: 'head' }`（FAVICON + 主题样式）与 `{ kind: 'script', placement: 'head' }`（主题脚本）；原 `tapIndex` 保留，供仍只走 HTTP 直出的旧宿主兜底（结构化行已带 `id="genshin-theme"`，Web 路径自动判重，不会注入两次）。
+2. **原神字体真正生效**：rc.4 把字体族写死在各 `--dsw-font-*-font-family` 与 `body` 的直接 `font-family` 上，只覆盖旧的 `--dsw-font-family` / `--dsw-font` token 不再传播。现在直接对文本元素应用 `GenshinFont`，并排除 `code / pre / kbd / samp` 与 `.katex`，保持代码等宽与公式排版。
+3. **壁纸可见**：rc.4 的外壳 `frame`、侧栏、中心列、会话根以及 `body` 多层半透明背景相乘，壁纸只剩约 7% 可见。把纯装饰外壳 `mP3x-q_frame`、`wtg9ga_root`、`mP3x-q_centerCol`、`an3WzG_root` 的背景归零，保留 `body` 暖白柔光（`rgba(255,250,240,.62)`）与 `mP3x-q_sidebarCol` 轻磨砂（`.34`）。
+4. **补齐七元素图标**：原仓库缺少 `assets/ui/elements/`，右下角元素环 7 张图全部 404。新增七张透明底元素 PNG：`anemo.png`（风）、`geo.png`（岩）、`electro.png`（雷）、`dendro.png`（草）、`hydro.png`（水）、`pyro.png`（火）、`cryo.png`（冰）；脚本请求改为 `/genshin-bg/ui/elements/<name>.png`，`.gm-ele` 用 `object-fit:contain` 完整显示不同纵横比，并加暗色金边圆形底衬提升浅色壁纸上的对比度。
+5. **左上角徽标与折叠态**：rc.4 原生标题栏占 `0..40px`、侧栏 `logoRow` 在 `y=46..86`、新会话按钮从 `y=92` 开始。徽标由 60px、`top:6px` 改为 48px、`top:42px`（占 `42..90`），菜单面板从 `top:72px` 下移到 `94px`，不再压住「应用/编辑」、侧栏开关或新会话按钮；检测到 `.wtg9ga_collapsed` 时隐藏徽标，避免侧栏折叠成 0 宽后遮挡主区标题（`Ctrl+Shift+/` 仍可呼出菜单）。
+
+### 适用版本
+
+| 环境 | 状态 |
+|---|---|
+| **Windows x64 + DSH Desktop `0.3.0-rc.4`（profile `desktop`，Electron 44）** | **已实测通过**，本修复的样式类名、标题栏坐标与注入行为均按此版本核对 |
+| DSH Web / 其他平台的 `0.3.0-rc.4` | 结构化注入 + `tapIndex` 双路径设计上兼容；但标题栏坐标与类名按 Windows Desktop 编写，未在 Web/macOS/Linux 单独实测 |
+| 更早的 DSH 版本 | 页面注入可继续走 `tapIndex` 兜底；本次新增的 rc.4 外壳类名/折叠类不会匹配旧版，不会覆盖旧版原规则，但未做旧版回归测试 |
+| 更新的 DSH 版本 | `mP3x-q_*`、`wtg9ga_*`、`an3WzG_root` 等是 CSS Module 构建哈希类名，`webserver/index-inject` 的行格式也可能变化；升级后需重新核对，本补丁不是跨版本通用适配层 |
+
+回归验证（rc.4 运行中渲染进程）：`node --check index.js`；注入模拟产出 2 条结构化行；菜单开合、热键（隐藏/恢复、换壁纸、开关菜单）、壁纸 A/B 交叉淡入、右下角头像点击在派蒙/法涅斯间切换并恢复、七张元素图全部解码成功、侧栏展开/折叠、`__genshinTheme` 的 `hideFloating / typography / resetFloat / skip` API 均已验证。
