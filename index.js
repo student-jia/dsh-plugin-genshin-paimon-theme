@@ -436,7 +436,7 @@ svg[viewBox="0 0 182 24"]{display:none !important;}
 /* 派蒙头像按钮（右下角，模式切换） */
 #genshin-avatar-btn{position:fixed;right:22px;bottom:22px;width:60px;height:60px;z-index:var(--genshin-z-float);border-radius:50%;border:2px solid rgba(217,164,65,0.85);background:#fffaf0;cursor:pointer;padding:0;box-shadow:0 2px 14px rgba(0,0,0,0.25),0 0 0 4px rgba(255,253,248,0.85);overflow:visible;}
 #genshin-avatar-btn img{width:100%;height:100%;border-radius:50%;display:block;object-fit:cover;}
-#genshin-avatar-btn .gm-ele{position:absolute;left:50%;top:50%;width:17px;height:17px;transform:translate(-50%,-50%);pointer-events:none;opacity:0.85;filter:drop-shadow(0 1px 2px rgba(0,0,0,0.3));}
+#genshin-avatar-btn .gm-ele{position:absolute;left:50%;top:50%;width:19px;height:19px;box-sizing:border-box;padding:2px;border-radius:50%;object-fit:contain;background:radial-gradient(circle at 35% 28%, #3d3545, #211a28);box-shadow:0 0 0 1.2px rgba(217,164,65,0.9);transform:translate(-50%,-50%);pointer-events:none;opacity:0.95;filter:drop-shadow(0 1px 2px rgba(0,0,0,0.3));}
 /* —— 元素环状态指示（1.1.5）——
    只动 opacity / filter / box-shadow，**绝不碰 transform**：七个元素的位置由内联
    transform 决定，一旦在动画里写 transform 就会把它们全叠到圆心。因此这里没有任何
@@ -451,15 +451,21 @@ svg[viewBox="0 0 182 24"]{display:none !important;}
 @keyframes genshin-alarm{0%,100%{opacity:0.3;filter:drop-shadow(0 0 4px rgba(176,64,48,0.8));}50%{opacity:1;filter:drop-shadow(0 0 7px rgba(208,90,68,1));}}
 @media (prefers-reduced-motion: reduce){#genshin-avatar-btn[data-genshin-state] .gm-ele{animation:none !important;}}
 /* 左上角「原神」logo
-   展开态 logoRow 高 60px（那条 36px 规则的作用域是 .collapsed 折叠态）。
-   早前误按折叠态取值把它缩到 36px，所以偏小了；这里按 60px 行高对齐放大，
-   并用 :has() 在折叠成窄轨道时自动缩回，避免溢出侧栏。 */
-#genshin-menu-btn{position:fixed;left:16px;top:6px;width:60px;height:60px;z-index:var(--genshin-z-float);background:transparent;border:none;cursor:pointer;padding:0;}
+   DSH 0.3.0-rc.4 桌面端：顶部原生标题栏占 0..40px（应用/编辑菜单与侧栏开关），
+   侧栏 logoRow 在 y=46..86（高 40），新会话按钮从 y=92 开始。旧版的 top:6 +
+   60px 徽标会压住标题栏菜单与侧栏开关；这里把 48px 徽标放进 42..90 的间隔，
+   菜单面板随之下移到 94px。旧宿主的窄轨道折叠态仍用 :has([data-sidebar-collapsed])
+   缩小避免溢出；rc.4 的 0 宽折叠另见下方规则。 */
+#genshin-menu-btn{position:fixed;left:16px;top:42px;width:48px;height:48px;z-index:var(--genshin-z-float);background:transparent;border:none;cursor:pointer;padding:0;}
 html:has([data-sidebar-collapsed]) #genshin-menu-btn{left:10px;top:6px;width:36px;height:36px;}
-#genshin-menu-btn img{width:100%;height:100%;display:block;object-fit:cover;object-position:center;}
+/* rc.4 的折叠态是整个侧栏收到 0px 宽（.wtg9ga_collapsed），没有原来的窄轨道。
+   此时隐藏主题 logo 按钮，避免它压住主区标题；展开侧栏后自动恢复。
+   主题菜单仍可用 Ctrl+Shift+/ 呼出，右下角头像与全部快捷键不受影响。 */
+html:has(.wtg9ga_collapsed) #genshin-menu-btn{display:none !important;}
+#genshin-menu-btn img{width:100%;height:100%;display:block;object-fit:contain;object-position:center;}
 #genshin-menu-btn:hover img{opacity:0.9;}
-/* 派蒙菜单面板（跟随上面 logo 的新位置：行高 60px，自 y=6 起） */
-#genshin-menu{position:fixed;left:16px;top:72px;z-index:var(--genshin-z-menu);width:224px;background:rgba(255,252,247,0.97);border:1.5px solid rgba(217,164,65,0.6);border-radius:12px;box-shadow:0 10px 34px rgba(0,0,0,0.28);display:none;overflow:hidden;}
+/* 派蒙菜单面板（跟随上面 logo 的新位置：48px 徽标占 42..90，面板自 94 起） */
+#genshin-menu{position:fixed;left:16px;top:94px;z-index:var(--genshin-z-menu);width:224px;background:rgba(255,252,247,0.97);border:1.5px solid rgba(217,164,65,0.6);border-radius:12px;box-shadow:0 10px 34px rgba(0,0,0,0.28);display:none;overflow:hidden;}
 #genshin-menu .gm-title{padding:11px 14px;font-family:'GenshinFont','PingFang SC',sans-serif;color:#2b2115;border-bottom:1px solid rgba(217,164,65,0.35);font-size:14px;letter-spacing:0.1em;background:linear-gradient(90deg,rgba(217,164,65,0.16),rgba(255,252,247,0));}
 #genshin-menu .gm-item{padding:11px 14px;cursor:pointer;color:#2b2115;font-size:13px;display:flex;align-items:center;gap:9px;border-bottom:1px solid rgba(200,147,58,0.08);}
 #genshin-menu .gm-item:last-child{border-bottom:none;}
@@ -491,6 +497,22 @@ html:not([data-genshin-typo="off"]) [class*="searchInput"]:not([data-genshin-ski
    用 [class*=] 属性选择器，不依赖 CSS Module 的哈希前缀(brand-official 重构后
    旧的 viewBox 选择器已失效)，版本升级后依然有效 */
 [class*="brandIdentity"],[class*="railMark"]{display:none !important;}
+
+/* ── DSH 0.3.0-rc.4 桌面端布局/字体兼容 ─────────────────────
+   1) 壁纸被壳层“叠白”遮住：rc.4 的 #root 外壳把半透明背景铺在多层容器上
+      （frame/侧栏/中心列/会话根各自 rgba(...)，再叠上 body 的半透明底色），
+      几层相乘后壁纸只剩约 7% 可见，看起来就是一片米白。这里把纯装饰的大
+      外壳层归零，只保留 body 的暖白柔光 + 侧栏的轻磨砂，壁纸重新清晰可见，
+      同时保证金色/棕色文字仍有足够对比度。
+   2) 字体变量失效：rc.4 把字体族落成具体的 --dsw-font-*-font-family 字面量
+      和 body 的直接 font-family，只改 --dsw-font-family/--dsw-font 两个旧
+      token 无法传播。这里直接给文本元素指定 GenshinFont；语义化代码标签与
+      KaTeX 数学排版保留各自专用字体，避免破坏代码/公式显示。 */
+html body{background-color:rgba(255,250,240,0.62) !important;}
+.mP3x-q_frame,.wtg9ga_root,.mP3x-q_centerCol,.an3WzG_root{background-color:transparent !important;}
+.mP3x-q_sidebarCol{background-color:rgba(255,250,242,0.34) !important;}
+html body,
+html body *:not(code):not(pre):not(kbd):not(samp):not(code *):not(pre *):not(.katex):not(.katex *){font-family:'GenshinFont','PingFang SC','Microsoft YaHei','Segoe UI',system-ui,sans-serif !important;}
 </style>`;
   const THEME_SCRIPT = `<script id="genshin-theme-bg">
 (function(){
@@ -769,7 +791,7 @@ html:not([data-genshin-typo="off"]) [class*="searchInput"]:not([data-genshin-ski
         var ang = i * 2 * Math.PI / ELEMENTS.length - Math.PI / 2;
         var el = document.createElement('img');
         el.className = 'gm-ele';
-        el.src = '/genshin-bg/ui/elements/' + ELEMENTS[i] + '.svg';
+        el.src = '/genshin-bg/ui/elements/' + ELEMENTS[i] + '.png';
         el.style.setProperty('--genshin-i', String(i));   // 状态动画的逐个延迟用（不改布局）
         el.style.transform = 'translate(-50%,-50%) translate(' + Math.round(37 * Math.cos(ang)) + 'px,' + Math.round(37 * Math.sin(ang)) + 'px)';
         av.appendChild(el);
@@ -932,6 +954,23 @@ html:not([data-genshin-typo="off"]) [class*="searchInput"]:not([data-genshin-ski
 </script>`;
   const FAVICON = '<link rel="icon" type="image/png" href="/genshin-bg/ui/image-white.png?v=5"/>';
 
+  // ── DSH 0.3.0-rc.4+ Desktop 兼容：结构化 index 注入 ──
+  // Desktop 外壳直接从打包的 dist 读取 index.html，只透过 ready 消息消费
+  // webServer.collectIndexInjections() 产出的结构化行；旧的 raw tapIndex
+  // 变换不会经过桌面入口。这里把同一份 favicon/样式/脚本改走结构化行，
+  // Web 端的 renderIndex 也会消费这些行（结构化行会渲染出 id="genshin-theme"，
+  // 下面的旧 tapIndex 兜底因此自动跳过，不会重复注入）。
+  const GX_SCRIPT_TEXT = THEME_SCRIPT
+    .replace(/^<script[^>]*>/i, '')
+    .replace(/<\/script>\s*$/i, '');
+  ctx.on('webserver/index-inject', (table) => {
+    table.push(
+      { kind: 'html', placement: 'head', html: FAVICON + THEME_STYLE },
+      { kind: 'script', placement: 'head', text: GX_SCRIPT_TEXT },
+    );
+  });
+
+  // 旧宿主兜底：仅支持 raw tapIndex 的 Web 入口仍走这里。
   ctx.effect(() => ctx.webServer.tapIndex((html) => {
     // 判重只看我们自己的注入标记：旧版用的裸串 'genshin-theme'，
     // 别的插件只要 HTML 里出现同名字样，本插件就会被无声跳过。
